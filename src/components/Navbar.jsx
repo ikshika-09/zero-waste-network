@@ -43,10 +43,15 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-16">
             <Link
               to="/"
-              className="text-xl font-bold text-white hover:opacity-90"
+              className="flex items-center space-x-2 text-white hover:opacity-90"
               onClick={() => setMenuOpen(false)}
             >
-              Zero Waste Network
+              <img
+                src="/images/logo.png"
+                alt="Zero Waste Logo"
+                className="w-12 h-15 object-contain"
+              />
+              <span className="text-xl font-bold">Zero Waste Network</span>
             </Link>
 
             <div className="hidden md:flex items-center space-x-2 lg:space-x-3">
@@ -81,11 +86,17 @@ const Navbar = () => {
               )}
 
               {isLoggedIn && (
-                <Link to="/cart" className="relative text-light-dark hover:text-white transition">
+                <Link
+                  to="/cart"
+                  className="relative text-light-dark hover:text-white transition"
+                >
                   <ShoppingCart size={20} />
                   {cartItems.length > 0 && (
                     <span className="absolute -top-2 -right-2 bg-primary text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
-                      {cartItems.reduce((total, item) => total + item.quantity, 0)}
+                      {cartItems.reduce(
+                        (total, item) => total + item.quantity,
+                        0
+                      )}
                     </span>
                   )}
                 </Link>
