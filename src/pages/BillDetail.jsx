@@ -11,7 +11,7 @@ const BillDetail = () => {
     const fetchBill = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get(`/api/bills/${id}`, {
+        const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/bills/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

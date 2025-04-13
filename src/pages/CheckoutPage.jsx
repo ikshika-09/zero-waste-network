@@ -23,7 +23,7 @@ const CheckoutPage = () => {
       const token = localStorage.getItem("token");
 
       const res = await axios.post(
-        "/api/orders/place-order",
+        `${import.meta.env.VITE_BACKEND_URL}/api/orders/place-order`,
         {
           shippingDetails: formData,
           cartItems,
