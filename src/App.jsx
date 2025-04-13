@@ -20,10 +20,27 @@ import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderConfirmation from "./pages/OrderConfirmation";
 
+import { Toaster } from "react-hot-toast";
+
 function App() {
   return (
     // Ensures footer stays at bottom even on short pages
     <div className="flex flex-col min-h-screen bg-dark">
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "#1f2937", // dark background
+            color: "#fff",
+          },
+          success: {
+            iconTheme: {
+              primary: "#10b981", // green
+              secondary: "#fff",
+            },
+          },
+        }}
+      />
       <Navbar />
       {/* Main content area that grows */}
       <main className="flex-grow">
@@ -40,9 +57,10 @@ function App() {
           <Route path="/bills/:id" element={<BillDetail />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
-          
-
+          <Route
+            path="/order-confirmation/:orderId"
+            element={<OrderConfirmation />}
+          />
 
           {/* Simple 404 fallback */}
           <Route

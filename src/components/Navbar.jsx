@@ -126,7 +126,23 @@ const Navbar = () => {
               )}
             </div>
 
-            <div className="md:hidden flex items-center">
+            <div className="md:hidden flex items-center space-x-3">
+              {isLoggedIn && (
+                <Link
+                  to="/cart"
+                  className="relative text-light-dark hover:text-white transition"
+                >
+                  <ShoppingCart size={22} />
+                  {cartItems.length > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-primary text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
+                      {cartItems.reduce(
+                        (total, item) => total + item.quantity,
+                        0
+                      )}
+                    </span>
+                  )}
+                </Link>
+              )}
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="p-2 rounded-md text-light-dark hover:text-white hover:bg-dark-light"
