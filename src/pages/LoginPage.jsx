@@ -24,8 +24,8 @@ const LoginPage = () => {
     }
 
     const url = isSignup
-      ? "http://localhost:5000/api/auth/signup"
-      : "http://localhost:5000/api/auth/login";
+      ? `${import.meta.env.VITE_BACKEND_URL}/api/auth/signup`
+      : `${import.meta.env.VITE_BACKEND_URL}/api/auth/login`;
 
     try {
       const response = await fetch(url, {

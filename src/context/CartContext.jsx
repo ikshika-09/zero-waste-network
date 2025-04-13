@@ -17,7 +17,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/cart`,
+        `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -39,7 +39,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/cart/add",
+        `${import.meta.env.VITE_BACKEND_URL}/api/cart/add`,
         {
           item: {
             productId: product.id,
@@ -64,7 +64,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       const res = await axios.delete(
-        `http://localhost:5000/api/cart/delete/${productId}`,
+        `${import.meta.env.VITE_BACKEND_URL}/api/cart/delete/${productId}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -80,7 +80,7 @@ export const CartProvider = ({ children }) => {
     const token = localStorage.getItem("token");
   
     try {
-      await axios.delete("http://localhost:5000/api/cart/clear", {
+      await axios.delete(`${import.meta.env.VITE_BACKEND_URL}/api/cart/clear`, {
         headers: { Authorization: `Bearer ${token}` },
       });
   
@@ -96,7 +96,7 @@ export const CartProvider = ({ children }) => {
 
     try {
       const res = await axios.put(
-        `http://localhost:5000/api/cart/update/${productId}`,
+        `${import.meta.env.VITE_BACKEND_URL}/api/cart/update/${productId}`,
         { action },
         {
           headers: { Authorization: `Bearer ${token}` },
