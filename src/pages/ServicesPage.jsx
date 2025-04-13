@@ -52,7 +52,7 @@ const ServicesPage = () => {
       const token = localStorage.getItem("token");
 
       const response = await axios.post(
-        "http://localhost:5000/api/pickup", // Adjust URL as per your backend
+        `${import.meta.env.VITE_BACKEND_URL}/api/pickup`, // Adjust URL as per your backend
         {
           wasteType,
           quantity,
