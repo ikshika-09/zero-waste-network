@@ -1,135 +1,230 @@
-// src/components/Navbar.jsx
-import React, { useState, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx'; // Updated path
-import { Menu, X, LogOut, LogIn } from 'react-feather';
+import React, { useState, useEffect } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
+import { Menu, X, LogOut, LogIn, ShoppingCart } from "react-feather";
+import { useCart } from "../context/CartContext";
 
 const Navbar = () => {
   const { isLoggedIn, logout, user } = useAuth();
+  const { cartItems, clearCart, setCartItems } = useCart();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Close mobile menu on resize if window gets larger
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false); // 🔥 Confirm modal
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768 && menuOpen) {
         setMenuOpen(false);
       }
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [menuOpen]);
 
-  const handleLogout = () => {
+  const handleLogoutConfirmed = () => {
     logout();
-    setMenuOpen(false); // Close menu on logout
-    navigate('/'); // Redirect to home after logout
+    clearCart();
+    setCartItems([]);
+    navigate("/login");
   };
 
-  // Shared classes for nav links for consistency
-  const commonLinkClasses = "px-3 lg:px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark";
-  const inactiveLinkClasses = "text-light-medium hover:text-white hover:bg-dark-light"; // Use theme colors
-  const activeLinkClasses = "text-white bg-primary/20 font-semibold"; // Subtle primary accent for active
-
-  // Shared classes for mobile links
+  const commonLinkClasses =
+    "px-3 lg:px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark";
+  const inactiveLinkClasses =
+    "text-light-medium hover:text-white hover:bg-dark-light";
+  const activeLinkClasses = "text-white bg-primary/20 font-semibold";
   const mobileLinkClasses = "block text-base w-full text-left py-2.5";
 
   return (
-    // Sticky nav with background blur
-    <nav className="sticky top-0 z-50 bg-dark/90 backdrop-blur-lg shadow-md border-b border-dark-light"> {/* Use theme colors */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo / Site Title */}
-          <Link
-            to="/"
-            className="flex-shrink-0 text-xl font-bold text-white tracking-tight hover:opacity-90 transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark rounded"
-            onClick={() => setMenuOpen(false)}
-          >
-            Zero Waste Network
-          </Link>
+    <>
+      <nav className="sticky top-0 z-50 bg-dark/90 backdrop-blur-lg shadow-md border-b border-dark-light">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <Link
+              to="/"
+              className="text-xl font-bold text-white hover:opacity-90"
+              onClick={() => setMenuOpen(false)}
+            >
+              Zero Waste Network
+            </Link>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center space-x-2 lg:space-x-3">
-            <NavLink to="/" className={({ isActive }) => `${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`}>Home</NavLink>
-            <NavLink to="/services" className={({ isActive }) => `${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`}>Services</NavLink>
-            <NavLink to="/products" className={({ isActive }) => `${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`}>Products</NavLink>
-            {isLoggedIn && <NavLink to="/orders" className={({ isActive }) => `${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`}>My Orders</NavLink>}
-          </div>
+            <div className="hidden md:flex items-center space-x-2 lg:space-x-3">
+              {["/", "/services", "/products", "/bills"].map((path, i) => {
+                const names = ["Home", "Services", "Products", "My Bills"];
+                return (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    className={({ isActive }) =>
+                      `${commonLinkClasses} ${
+                        isActive ? activeLinkClasses : inactiveLinkClasses
+                      }`
+                    }
+                  >
+                    {names[i]}
+                  </NavLink>
+                );
+              })}
 
-           {/* Desktop Auth Area */}
-           <div className="hidden md:flex items-center space-x-4">
+              {isLoggedIn && (
+                <NavLink
+                  to="/orders"
+                  className={({ isActive }) =>
+                    `${commonLinkClasses} ${
+                      isActive ? activeLinkClasses : inactiveLinkClasses
+                    }`
+                  }
+                >
+                  My Orders
+                </NavLink>
+              )}
+
+              {isLoggedIn && (
+                <Link to="/cart" className="relative text-light-dark hover:text-white transition">
+                  <ShoppingCart size={20} />
+                  {cartItems.length > 0 && (
+                    <span className="absolute -top-2 -right-2 bg-primary text-white rounded-full text-xs w-5 h-5 flex items-center justify-center">
+                      {cartItems.reduce((total, item) => total + item.quantity, 0)}
+                    </span>
+                  )}
+                </Link>
+              )}
+            </div>
+
+            <div className="hidden md:flex items-center space-x-4">
               {isLoggedIn ? (
-                 <>
-                   <span className="text-sm text-light-dark hidden lg:inline mr-2" aria-label="User greeting"> {/* Use theme color */}
-                     Welcome, {user?.username || 'User'}!
-                   </span>
-                   <button
-                     onClick={handleLogout}
-                     title="Logout"
-                     className="flex items-center gap-1.5 bg-dark-light hover:bg-dark-lighter text-light-dark hover:text-light px-3 py-1.5 rounded-md text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"> {/* Use theme colors */}
-                     <LogOut size={16} /> Logout
-                   </button>
-                 </>
+                <>
+                  <span className="text-sm text-light-dark hidden lg:inline mr-2">
+                    Welcome, {user?.username || "User"}!
+                  </span>
+                  <button
+                    onClick={() => setShowConfirm(true)} // 👈 Trigger modal
+                    className="flex items-center gap-1.5 bg-dark-light hover:bg-dark-lighter text-light-dark hover:text-light px-3 py-1.5 rounded-md text-sm font-medium"
+                  >
+                    <LogOut size={16} /> Logout
+                  </button>
+                </>
               ) : (
                 <Link
-                   to="/login"
-                   title="Login / Sign Up"
-                   className="flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-1.5 rounded-md text-sm font-semibold transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"> {/* Use theme colors */}
-                   <LogIn size={16} /> Login
-                 </Link>
+                  to="/login"
+                  className="flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-4 py-1.5 rounded-md text-sm font-semibold"
+                >
+                  <LogIn size={16} /> Login
+                </Link>
               )}
-           </div>
+            </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
-             <button onClick={() => setMenuOpen(!menuOpen)}
-               aria-controls="mobile-menu" // Accessibility
-               aria-expanded={menuOpen}
-               className="inline-flex items-center justify-center p-2 rounded-md text-light-dark hover:text-white hover:bg-dark-light focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white transition"> {/* Use theme color */}
-               <span className="sr-only">Open main menu</span>
-               {menuOpen ? <X className="block h-6 w-6" aria-hidden="true"/> : <Menu className="block h-6 w-6" aria-hidden="true" />}
-             </button>
+            <div className="md:hidden flex items-center">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="p-2 rounded-md text-light-dark hover:text-white hover:bg-dark-light"
+              >
+                {menuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Menu Panel */}
-      {/* Transition on max-height and opacity */}
-      <div
-        className={`md:hidden absolute top-full left-0 right-0 bg-dark shadow-xl overflow-hidden transition-all duration-300 ease-out border-t border-dark-light ${
-          menuOpen ? 'max-h-[calc(100vh-64px)] opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
-        }`}
-        id="mobile-menu"
-      >
-          {/* Mobile Nav Links */}
+        {/* Mobile Menu */}
+        <div
+          className={`md:hidden transition-all duration-300 ${
+            menuOpen
+              ? "max-h-[calc(100vh-64px)] opacity-100"
+              : "max-h-0 opacity-0 overflow-hidden"
+          } bg-dark border-t border-dark-light`}
+        >
           <div className="px-3 pt-3 pb-4 space-y-1.5">
-            <NavLink to="/" className={({ isActive }) => `${mobileLinkClasses} ${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`} onClick={() => setMenuOpen(false)}>Home</NavLink>
-            <NavLink to="/services" className={({ isActive }) => `${mobileLinkClasses} ${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`} onClick={() => setMenuOpen(false)}>Services</NavLink>
-            <NavLink to="/products" className={({ isActive }) => `${mobileLinkClasses} ${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`} onClick={() => setMenuOpen(false)}>Products</NavLink>
-            {isLoggedIn && <NavLink to="/orders" className={({ isActive }) => `${mobileLinkClasses} ${commonLinkClasses} ${isActive ? activeLinkClasses : inactiveLinkClasses}`} onClick={() => setMenuOpen(false)}>My Orders</NavLink>}
-          </div>
-          <div className="pt-4 pb-4 border-t border-dark-light px-4">
-            {isLoggedIn ? (
-                <div className="space-y-3">
-                    <div className="text-sm text-light-dark px-1" aria-label="User identity">
-                        Logged in as: <span className="font-medium text-light-medium">{user?.username || 'User'}</span>
-                    </div>
-                    <button onClick={handleLogout}
-                      className="w-full flex items-center justify-center gap-1.5 bg-dark-light hover:bg-dark-lighter text-light-dark hover:text-light px-3 py-2.5 rounded-md text-base font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"> 
-                      <LogOut size={18} /> Logout
-                    </button>
-                </div>
-            ) : (
-                <Link
-                  to="/login"
+            {["/", "/services", "/products", "/bills"].map((path, i) => {
+              const names = ["Home", "Services", "Products", "My Bills"];
+              return (
+                <NavLink
+                  key={path}
+                  to={path}
                   onClick={() => setMenuOpen(false)}
-                  className="w-full flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-3 py-2.5 rounded-md text-base font-semibold transition-colors shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"> 
-                  <LogIn size={18} /> Login / Sign Up
-                </Link>
+                  className={({ isActive }) =>
+                    `${mobileLinkClasses} ${commonLinkClasses} ${
+                      isActive ? activeLinkClasses : inactiveLinkClasses
+                    }`
+                  }
+                >
+                  {names[i]}
+                </NavLink>
+              );
+            })}
+
+            {isLoggedIn && (
+              <NavLink
+                to="/orders"
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) =>
+                  `${mobileLinkClasses} ${commonLinkClasses} ${
+                    isActive ? activeLinkClasses : inactiveLinkClasses
+                  }`
+                }
+              >
+                My Orders
+              </NavLink>
             )}
           </div>
-      </div>
-    </nav>
+
+          <div className="pt-4 pb-4 border-t border-dark-light px-4">
+            {isLoggedIn ? (
+              <div className="space-y-3">
+                <p className="text-sm text-light-dark px-1">
+                  Logged in as:{" "}
+                  <span className="font-medium text-light-medium">
+                    {user?.username || "User"}
+                  </span>
+                </p>
+                <button
+                  onClick={() => setShowConfirm(true)}
+                  className="w-full flex items-center justify-center gap-1.5 bg-dark-light hover:bg-dark-lighter text-light-dark hover:text-light px-3 py-2.5 rounded-md text-base font-medium"
+                >
+                  <LogOut size={18} /> Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-hover text-white px-3 py-2.5 rounded-md text-base font-semibold"
+              >
+                <LogIn size={18} /> Login / Sign Up
+              </Link>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      {/* 🔥 Logout Confirmation Modal */}
+      {showConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm transition">
+          <div className="bg-dark-light p-6 rounded-lg shadow-xl w-full max-w-sm mx-auto animate-fade-in-up">
+            <h3 className="text-lg font-semibold text-white mb-3">
+              Are you sure you want to logout?
+            </h3>
+            <div className="flex justify-end space-x-3 mt-4">
+              <button
+                onClick={() => setShowConfirm(false)}
+                className="px-4 py-2 rounded bg-gray-700 text-white hover:bg-gray-600 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setShowConfirm(false);
+                  handleLogoutConfirmed();
+                }}
+                className="px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700 transition"
+              >
+                Yes, Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

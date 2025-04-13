@@ -1,10 +1,13 @@
 // src/context/AuthContext.jsx
 import React, { createContext, useState, useContext, useEffect } from "react";
+import { useCart } from "./CartContext"; // adjust path as needed
 
-const AuthContext = createContext(null); // Initialize with null
+export const AuthContext = createContext(null); // Initialize with null
 
 export const AuthProvider = ({ children }) => {
+
   // Attempt to load initial state from local storage (optional persistence)
+
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     return localStorage.getItem("isLoggedIn") === "true";
   });
@@ -29,29 +32,31 @@ export const AuthProvider = ({ children }) => {
   }, [isLoggedIn, user]);
 
   // Simulate login
-  const login = (userData) => {
-    console.log("AuthContext: Simulating login for", userData.username);
-    const userToSet = {
-      id: Date.now(), // Simple fake ID
-      username: userData?.username || "DemoUser",
-      // Add other fields if needed, e.g., email, roles
-    };
+  const login = ({ token, user }) => {
+    console.log("AuthContext: Logging in with real user:", user);
     setIsLoggedIn(true);
-    setUser(userToSet);
-    console.log(
-      "AuthContext: State updated - isLoggedIn: true, user:",
-      userToSet
-    );
+    setUser(user);
+    localStorage.setItem("token", token); // store token separately
   };
+  
 
-  // Simulate logout
   const logout = () => {
     console.log("AuthContext: Simulating logout");
+   
+  
+    // Clear auth state
     setIsLoggedIn(false);
     setUser(null);
-    // No need to remove localStorage here, useEffect handles it
-    console.log("AuthContext: State updated - isLoggedIn: false, user: null");
+  
+    // Clear everything from localStorage
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
+  
+    console.log("AuthContext: Cleared all auth-related storage");
   };
+  
 
   const value = { isLoggedIn, user, login, logout };
 

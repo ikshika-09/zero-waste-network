@@ -1,46 +1,6 @@
 import React from "react";
 import ProductCard from "../components/ProductCard";
-// Your mock product data and imports here...
-import img1 from "../assets/react.svg";
-import img2 from "../assets/react.svg";
-
-const mockProducts = [
-  /* Your existing product array */
-  {
-    id: "prod1",
-    name: "Recycled Plastic Planter",
-    description:
-      "Durable and stylish planter made from 100% recycled plastic bottles. Great for indoor or outdoor use.",
-    price: 15.99,
-    imageUrl: img1,
-  },
-  {
-    id: "prod2",
-    name: "Upcycled Glass Bottle Lamp",
-    description:
-      "Unique table lamp crafted from reclaimed glass bottles. Adds an eco-friendly ambiance to any room.",
-    price: 45.5,
-    imageUrl: img2,
-  },
-  {
-    id: "prod3",
-    name: "Recycled Paper Notebook",
-    description:
-      "Eco-conscious notebook with covers made from recycled cardboard and pages from recycled paper.",
-    price: 8.0,
-    imageUrl:
-      "https://via.placeholder.com/300x200/6b7280/FFFFFF?text=Recycled+Notebook",
-  }, // Darker placeholder
-  {
-    id: "prod4",
-    name: "Tire Tread Coasters (Set of 4)",
-    description:
-      "Quirky and robust coasters made from end-of-life vehicle tires. Protects surfaces in style.",
-    price: 12.95,
-    imageUrl:
-      "https://via.placeholder.com/300x200/6b7280/FFFFFF?text=Tire+Coasters",
-  },
-];
+import products from "../data/products";
 
 const ProductsPage = () => {
   return (
@@ -56,7 +16,7 @@ const ProductsPage = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {mockProducts.map((product, index) => (
+          {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>

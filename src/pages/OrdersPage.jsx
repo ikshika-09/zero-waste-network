@@ -1,75 +1,111 @@
-import React from "react";
-import { Link, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-// Use appropriate icons
-import { FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { FaShoppingCart, FaMapMarkerAlt, FaCreditCard } from "react-icons/fa";
 
-const OrdersPage = () => {
-  const { isLoggedIn } = useAuth();
-  const location = useLocation();
-  const purchasedProduct = location.state?.product; // Get product info if passed
+const MyOrdersPage = () => {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  if (!isLoggedIn) {
-    return (
-      <div className="min-h-[calc(100vh-200px)] flex items-center justify-center p-6 bg-dark animate-fade-in">
-        <div className="text-center p-8 max-w-md mx-auto bg-dark-light rounded-lg shadow-lg border-t-4 border-red-600">
-          <FaExclamationTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-semibold text-white mb-3">
-            Access Denied
-          </h2>
-          <p className="text-light-medium mb-6">
-            Please log in to view your orders.
-          </p>
-          <Link
-            to="/login"
-            state={{ from: location }}
-            className="inline-block bg-primary hover:bg-primary-hover text-white font-semibold py-2 px-5 rounded transition-colors duration-200 shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-light"
-          >
-            Go to Login
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get("/api/orders/my-orders", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-  // If logged in:
+        if (res.data.success) {
+          setOrders(res.data.orders);
+        }
+      } catch (err) {
+        console.error("Failed to fetch orders:", err.response?.data || err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, []);
+
   return (
-    <div className="min-h-[calc(100vh-200px)] flex items-center justify-center p-6 bg-dark animate-fade-in">
-      <div className="text-center p-10 max-w-lg mx-auto bg-dark-light rounded-lg shadow-lg border-t-4 border-primary">
-        <FaCheckCircle className="h-16 w-16 text-primary mx-auto mb-5" />
-        <h2 className="text-3xl font-bold text-white mb-4">
-          Order Placed (Simulated)
-        </h2>
+    <div className="min-h-screen bg-dark py-12 px-4 text-light animate-fade-in">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-4xl font-bold mb-10 text-center text-primary flex items-center justify-center gap-3">
+          <FaShoppingCart className="text-primary" />
+          My Orders
+        </h1>
 
-        {purchasedProduct && (
-          <p className="text-lg text-light mb-3 font-medium">
-            You "purchased":{" "}
-            <span className="text-primary">{purchasedProduct.name}</span>
-          </p>
+        {loading ? (
+          <p className="text-center text-gray-400">Loading orders...</p>
+        ) : orders.length === 0 ? (
+          <p className="text-center text-gray-500">No orders found.</p>
+        ) : (
+          <div className="space-y-10">
+            {orders.map((order) => (
+              <div
+                key={order._id}
+                className="bg-dark-light border border-dark rounded-xl shadow-lg p-6 transition hover:shadow-2xl"
+              >
+                <div className="mb-4 border-b border-gray-700 pb-3 flex flex-col sm:flex-row sm:justify-between">
+                  <div>
+                    <p className="text-green-400 font-semibold text-sm sm:text-base">
+                      Order ID: #{order._id}
+                    </p>
+                    <p className="text-xs text-light-medium">
+                      Placed on: {new Date(order.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="mt-2 sm:mt-0 text-right">
+                    <p className="text-sm text-light">
+                      <span className="font-medium text-light-medium">Total:</span>{" "}
+                      ₹{order.totalAmount}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+                  {order.cartItems.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="bg-dark border border-gray-700 rounded-md p-4 flex space-x-4"
+                    >
+                      <img
+                        src={item.imageUrl || "https://via.placeholder.com/80"}
+                        alt={item.name}
+                        className="w-20 h-20 object-cover rounded-md border border-gray-600"
+                      />
+                      <div className="flex-1">
+                        <h4 className="text-base font-semibold">{item.name}</h4>
+                        <p className="text-sm text-light-medium">Qty: {item.quantity}</p>
+                        <p className="text-green-400 font-semibold mt-1">
+                          ₹{item.price * item.quantity}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-gray-700 text-sm text-light-medium space-y-2">
+                  <p className="flex items-center gap-2">
+                    <FaCreditCard className="text-primary" />
+                    <span>Payment Method:</span>
+                    <span className="font-semibold text-light">{order.paymentMethod}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <FaMapMarkerAlt className="text-primary" />
+                    <span>Shipping Address:</span>
+                    <span className="font-semibold text-light">{order.user.address}</span>
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
-
-        <p className="text-light-medium mb-8">
-          This is a frontend-only demonstration. No actual order was processed,
-          but thanks for participating!
-        </p>
-
-        <div className="space-x-4">
-          <Link
-            to="/products"
-            className="inline-block bg-primary hover:bg-primary-hover text-white font-semibold py-2 px-5 rounded transition-colors duration-200 shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark-light"
-          >
-            Continue Shopping
-          </Link>
-          <Link
-            to="/"
-            className="inline-block bg-gray-600 hover:bg-gray-500 text-light hover:text-white font-semibold py-2 px-5 rounded transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-500"
-          >
-            Back to Home
-          </Link>
-        </div>
       </div>
     </div>
   );
 };
 
-export default OrdersPage;
+export default MyOrdersPage;

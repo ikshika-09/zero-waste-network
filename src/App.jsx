@@ -13,6 +13,12 @@ import ServicesPage from "./pages/ServicesPage.jsx";
 import ProductsPage from "./pages/ProductsPage.jsx";
 import OrdersPage from "./pages/OrdersPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import PickupBill from "./pages/PickupBill.jsx";
+import Bills from "./pages/Bills.jsx";
+import BillDetail from "./pages/BillDetail.jsx";
+import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import OrderConfirmation from "./pages/OrderConfirmation";
 
 function App() {
   return (
@@ -29,6 +35,14 @@ function App() {
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/pickup-bill" element={<PickupBill />} />
+          <Route path="/bills" element={<Bills />} />
+          <Route path="/bills/:id" element={<BillDetail />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
+          
+
 
           {/* Simple 404 fallback */}
           <Route
